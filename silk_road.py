@@ -13,6 +13,7 @@ BASE_PRICES = {
 MAX_DAYS = 30
 CARGO_LIMIT = 20
 START_COINS = 500
+SCORE_FILE = "high_scores.txt"
 
 ACHIEVEMENTS = {
     "first_steps": ("First Steps", "Start your journey as a merchant"),
@@ -23,6 +24,10 @@ ACHIEVEMENTS = {
     "first_profit": ("First Profit", "Sell goods and have more than you started with"),
     "full_cart": ("Full Cart", "Fill your horse with 20 items"),
     "explorer": ("Explorer", "Visit every town on the route"),
+    "road_tested": ("Road Tested", "Survive your first event on the road"),
+    "good_samaritan": ("Good Samaritan", "Help a lost traveller"),
+    "rich_merchant": ("Rich Merchant", "Finish with a fortune of 1000 coins or more"),
+    "survivor": ("Survivor", "Finish all 30 days of the journey"),
 }
 
 
@@ -33,9 +38,9 @@ def new_player(name):
         "day": 1,
         "town": "Naryn",
         "cargo": {"silk": 0, "tea": 0, "spices": 0, "felt": 0},
-        "achievements": [],
-        "tried": [],
-        "visited": ["Naryn"],
+        "achievements": [],     # keys of unlocked achievements
+        "tried": [],            # menu options the player has already tried
+        "visited": ["Naryn"],   # towns the player has been to
     }
 
 
@@ -47,6 +52,7 @@ def show_status(player):
     for item, amount in player["cargo"].items():
         print(f"{item}={amount}", end=" ")
     print()
+
 
 def unlock(player, key):
     if key not in player["achievements"]:
@@ -68,6 +74,7 @@ def show_achievements(player):
         mark = "x" if key in player["achievements"] else " "
         print(f"[{mark}] {title:<16} {description}")
     print(f"Unlocked: {len(player['achievements'])}/{len(ACHIEVEMENTS)}")
+
 
 def make_prices(town):
     prices = {}
@@ -144,6 +151,58 @@ def sell(player, prices):
         unlock(player, "first_profit")
 
 
+def pick_cargo_item(player):
+    carried = [item for item, amount in player["cargo"].items() if amount > 0]
+    if len(carried) == 0:
+        return None
+    return random.choice(carried)
+
+
+def road_event(player):
+    chance = random.random()
+    happened = True
+
+    if chance < 0.12:
+        lost = player["coins"] // 5
+        player["coins"] -= lost
+        print(f"Bandits! They take {lost} coins.")
+    elif chance < 0.20:
+        player["day"] += 1
+        print("A mountain storm! You lose one extra day.")
+    elif chance < 0.27:
+        gift = random.randint(20, 60)
+        player["coins"] += gift
+        print(f"You help a lost traveller. He gives you {gift} coins.")
+        unlock(player, "good_samaritan")
+    elif chance < 0.33:
+        item = pick_cargo_item(player)
+        if item is None:
+            print("A snow leopard watches you from the rocks, but you carry nothing to lose.")
+        else:
+            lost = min(random.randint(1, 3), player["cargo"][item])
+            player["cargo"][item] -= lost
+            print(f"A snow leopard scares your horse! You drop {lost} {item} in the snow.")
+    elif chance < 0.39:
+        space_left = CARGO_LIMIT - sum(player["cargo"].values())
+        if space_left == 0:
+            print("You find an abandoned caravan, but your horse is already full.")
+        else:
+            item = random.choice(list(player["cargo"].keys()))
+            found = min(random.randint(1, 3), space_left)
+            player["cargo"][item] += found
+            print(f"You find an abandoned caravan and take {found} {item} for free!")
+    elif chance < 0.45:
+        tax = player["coins"] // 20
+        player["coins"] -= tax
+        print(f"A border guard stops you. You pay {tax} coins in tax.")
+    else:
+        happened = False   # quiet road, nothing happens
+
+    if happened:
+        unlock(player, "road_tested")
+
+
+
 def travel(player):
     print("\nWhere do you want to go?")
     for number, town in enumerate(TOWNS, start=1):
@@ -169,7 +228,43 @@ def travel(player):
         player["visited"].append(destination)
     if len(player["visited"]) == len(TOWNS):
         unlock(player, "explorer")
+
+    road_event(player)
     return True
+
+
+def final_score(player, prices):
+    total = player["coins"]
+    for item, amount in player["cargo"].items():
+        total += amount * prices[item]
+    return total
+
+
+def save_score(name, score):
+    name = name.replace(",", " ")   # a comma in the name would break the file format
+    with open(SCORE_FILE, "a") as file:
+        file.write(f"{name},{score}\n")
+
+
+def show_high_scores():
+    scores = []
+    try:
+        with open(SCORE_FILE) as file:
+            for line in file:
+                try:
+                    name, score = line.strip().split(",")
+                    scores.append((int(score), name))
+                except ValueError:
+                    pass
+    except FileNotFoundError:
+        print("No high scores yet.")
+        return
+
+    scores.sort(reverse=True)
+    print("\n=== Top 5 Merchants ===")
+    for rank, (score, name) in enumerate(scores[:5], start=1):
+        print(f"{rank}. {name:<12} {score} coins")
+
 
 
 def main():
@@ -184,6 +279,7 @@ def main():
 
     player = new_player(name)
     print(f"Welcome, {name}! You start in Naryn with {player['coins']} coins.")
+    print(f"You have {MAX_DAYS} days. Buy cheap, sell high, and beware of the road!")
     unlock(player, "first_steps")
 
     prices = make_prices(player["town"])
@@ -214,8 +310,16 @@ def main():
             print("Please choose 1 to 5.")
             unlock(player, "oops")
 
-    print("\nThe journey is over!")
-    print(f"You finish with {player['coins']} coins.")
+    finished_all_days = player["day"] > MAX_DAYS
+    score = final_score(player, prices)
+    print(f"\nThe journey is over! Your fortune: {score} coins.")
+    if finished_all_days:
+        unlock(player, "survivor")
+    if score >= 1000:
+        unlock(player, "rich_merchant")
+
+    save_score(name, score)
+    show_high_scores()
     show_achievements(player)
 
 
