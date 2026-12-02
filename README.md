@@ -1,189 +1,180 @@
-World        : Silk Road Trader
-Bonus        : Challenge - Achievements
+# Silk Road Trader
 
+**Bonus challenge:** Achievements
 
----------------------------------------------------------------------
-1. WHAT IS THIS PROJECT?
----------------------------------------------------------------------
+## 1. What Is This Project?
+
 Silk Road Trader is a small text game that runs in the terminal.
-The player is a merchant who travels along the ancient Silk Road,
-buying goods in towns where they are cheap and selling them in towns
-where they are expensive.
 
-The player has 30 days. At the end, the game adds up the coins plus
-the value of the cargo. This is the final score. The score is saved
-in a file, and the Top 5 merchants are shown, so players can compete
-with each other.
+You play as a merchant who travels along the ancient Silk Road. You buy goods in towns where they are cheap and sell them in towns where they are expensive.
+
+You have 30 days to travel and trade. At the end of the game, your final score is calculated from your coins and the value of your cargo. The score is saved to a file, and the Top 5 merchants are shown.
 
 The route has five towns, in this order:
 
-   Kashgar --- Tash Rabat --- Naryn --- Osh --- Samarkand
+`Kashgar → Tash Rabat → Naryn → Osh → Samarkand`
 
-Goods : silk, tea, spices, felt
-Dangers: bandits, mountain storms (and more, see section 5)
+**Goods:** silk, tea, spices, and felt.
 
+**Dangers:** bandits, mountain storms, and other road events. See [Section 5](#5-how-the-code-works) for details.
 
----------------------------------------------------------------------
-2. HOW TO RUN THE GAME
----------------------------------------------------------------------
-Requirements: Python 3 (no extra libraries are needed).
+## 2. How to Run the Game
 
-  1. Put silk_road.py in a folder.
-  2. Open a terminal in that folder.
-  3. Type:
+**Requirement:** Python 3. No extra libraries are needed.
 
-        python silk_road.py
+1. Put `silk_road.py` in a folder.
+2. Open a terminal in that folder.
+3. Run the game with:
 
-     (On some computers: python3 silk_road.py)
+   ```bash
+   python silk_road.py
+   ```
 
-The file high_scores.txt is created automatically after the first game.
+   On some computers, use:
 
+   ```bash
+   python3 silk_road.py
+   ```
 
----------------------------------------------------------------------
-3. HOW TO PLAY
----------------------------------------------------------------------
-- You start in Naryn with 500 coins.
-- Your horse can carry 20 items in total.
-- Each turn the game shows the day, town, coins and cargo, then asks
-  you to choose from the menu:
+The file `high_scores.txt` is created automatically after the first game.
 
-     1. Market  - shows the prices in the current town
-     2. Buy     - type the item name, then how many
-     3. Sell    - type the item name, then how many
-     4. Travel  - choose a town number from the list
-     5. Quit    - end the game (your score still counts)
+## 3. How to Play
 
-- Travelling one town along the route costs one day. Going from
-  Kashgar to Samarkand costs 4 days.
-- Prices change a little (up to 20%) every time you arrive in a town.
-- After each trip something may happen on the road.
-- The game ends after day 30, or when you choose Quit.
+You start in Naryn with 500 coins.
 
-Example:
+Your horse can carry up to 20 items in total.
 
-   What is your name, merchant? Aibek
-   Welcome, Aibek! You start in Naryn with 500 coins.
+Each turn, the game shows the day, your town, your coins, and your cargo. Then you choose an option from the menu:
 
-   --- Day 1 of 30 | Naryn ---
-   Coins: 500
-   Cargo (0/20): silk=0 tea=0 spices=0 felt=0
-   1. Market 2. Buy 3. Sell 4. Travel 5. Quit
-   > 2
-   What do you want to buy? felt
-   How many felt? 10
-   You bought 10 felt for 150 coins.
+1. **Market** — Show the prices in the current town.
+2. **Buy** — Enter the item name and the quantity you want to buy.
+3. **Sell** — Enter the item name and the quantity you want to sell.
+4. **Travel** — Choose a town from the list.
+5. **Quit** — End the game. Your score still counts.
 
-Tip: felt is cheap in Naryn (about 15 coins) and expensive in
-Samarkand (about 45 coins). Silk is cheap in Kashgar (about 40) and
-expensive in Samarkand (about 90). Find a good route and repeat it!
+Travelling one town along the route costs one day. Travelling from Kashgar to Samarkand costs four days.
 
-The game never crashes on wrong input. Letters, negative numbers,
-unknown items, too many items or too little money all give a
-message, and the game asks again.
+Prices can change by up to 20% whenever you arrive in a town.
 
+A road event may happen after each trip.
 
----------------------------------------------------------------------
-4. WHAT WE USED (Python concepts from the course)
----------------------------------------------------------------------
-Concept                    Where we used it
--------------------------  ------------------------------------------
-Variables and constants    MAX_DAYS, CARGO_LIMIT, START_COINS, TOWNS
-Input and output           input() for choices, print() with f-strings
-                           and formatting like {item:<8} and {price:>4}
-if / elif / else           menu choices, checks in buy(), sell(), travel()
-Loops                      while loop for the game and for ask_number();
-                           for loops for markets, cargo and scores
-Lists                      TOWNS (route order), achievements, visited
-                           towns, list of scores
-Dictionaries               BASE_PRICES (town -> item -> price), the
-                           player (name, coins, day, town, cargo)
-Functions                  every part of the game is its own function
-Exceptions                 try/except ValueError in ask_number() and
-                           show_high_scores(); FileNotFoundError when
-                           there is no score file yet
-random module              random.uniform() for price changes,
-                           random.random() / randint() / choice() for
-                           road events
-Files                      high_scores.txt: written with mode "a",
-                           read line by line
-Other                      enumerate(), abs(), .index(), sum(), sort(),
-                           tuples, .strip(), .lower(), .split()
+The game ends after day 30 or when you choose **Quit**.
 
+### Example
 
----------------------------------------------------------------------
-5. HOW THE CODE WORKS (functions)
----------------------------------------------------------------------
-Game data (top of the file)
-  TOWNS, BASE_PRICES, MAX_DAYS, CARGO_LIMIT, START_COINS, ACHIEVEMENTS
+```text
+What is your name, merchant? Aibek
+Welcome, Aibek! You start in Naryn with 500 coins.
 
-Player
-  new_player(name)        Makes the player dictionary with start values.
-  show_status(player)     Prints day, town, coins and cargo.
+--- Day 1 of 30 | Naryn ---
+Coins: 500
+Cargo (0/20): silk=0 tea=0 spices=0 felt=0
+1. Market 2. Buy 3. Sell 4. Travel 5. Quit
+> 2
+What do you want to buy? felt
+How many felt? 10
+You bought 10 felt for 150 coins.
+```
 
-Market
-  make_prices(town)       New random prices, up to 20% above or below
-                          the base price of the town.
-  show_market(town, ...)  Prints the price list in neat columns.
+**Tip:** Felt is cheap in Naryn, at about 15 coins, and expensive in Samarkand, at about 45 coins. Silk is cheap in Kashgar, at about 40 coins, and expensive in Samarkand, at about 90 coins.
 
-Buying and selling
-  ask_number(message)     Asks until the user types a number >= 0.
-  buy(player, prices)     Checks item, coins and free space on the
-                          horse, then updates coins and cargo.
-  sell(player, prices)    Checks item and amount owned, then adds the
-                          money and removes the items.
+Find a good route and repeat it!
 
-Travel and events
-  travel(player)          Shows numbered towns, checks the choice,
-                          counts days with abs(index difference),
-                          moves the player, then calls road_event().
-  road_event(player)      Random event on the road (see below).
-  pick_cargo_item(player) Chooses a random item the player is carrying.
+The game handles incorrect input without crashing. Letters, negative numbers, unknown items, attempts to carry too many items, and attempts to spend too much money produce a message, and the game asks again.
 
-Score
-  final_score(...)        Coins + value of the cargo at current prices.
-  save_score(name, score) Adds "name,score" to high_scores.txt.
-  show_high_scores()      Reads the file and prints the Top 5.
+## 4. Python Concepts Used
 
-Main
-  main()                  Banner, name, game loop, final score.
+| Concept | Where it is used |
+|---|---|
+| Variables and constants | Constants such as `MAX_DAYS`, `CARGO_LIMIT`, `START_COINS`, and `TOWNS`. |
+| Input and output | `input()` for choices and `print()` with f-strings and formatting such as `{item:<8}` and `{price:>4}`. |
+| `if` / `elif` / `else` | Menu choices and checks in `buy()`, `sell()`, and `travel()`. |
+| Loops | `while` loops for the game and `ask_number()`; `for` loops for markets, cargo, and scores. |
+| Lists | `TOWNS`, achievements, visited towns, and scores. |
+| Dictionaries | `BASE_PRICES` stores town and item prices; the player dictionary stores the name, coins, day, town, and cargo. |
+| Functions | Each part of the game is handled by its own function. |
+| Exceptions | `try` / `except ValueError` in `ask_number()` and `show_high_scores()`; `FileNotFoundError` is handled when there is no score file yet. |
+| `random` module | `random.uniform()` changes prices; `random.random()`, `randint()`, and `choice()` are used for road events. |
+| Files | `high_scores.txt` is written to in append mode (`"a"`) and read line by line. |
+| Other tools | `enumerate()`, `abs()`, `.index()`, `sum()`, `sort()`, tuples, `.strip()`, `.lower()`, and `.split()`. |
 
-Road events (45% chance after every trip)
-  Given in the task:
-    - Bandits           lose 1/5 of your coins
-    - Mountain storm    lose one extra day
-    - Lost traveller    he gives you 20-60 coins
-  Our own events:
-    - Snow leopard      scares the horse, you drop 1-3 items
-    - Abandoned caravan you find 1-3 free items (if there is room)
-    - Border guard      you pay 5% of your coins as tax
+## 5. How the Code Works
 
+### Game Data
 
----------------------------------------------------------------------
-6. BONUS CHALLENGE: ACHIEVEMENTS
----------------------------------------------------------------------
-The game has 12 achievements. When you unlock one, the game prints a
-message. At the end, all achievements are shown: [x] = unlocked,
-[ ] = locked.
+- `TOWNS`, `BASE_PRICES`, `MAX_DAYS`, `CARGO_LIMIT`, `START_COINS`, and `ACHIEVEMENTS` store the game's settings and data.
 
-  First Steps      start your journey
-  Window Shopper   open the market
-  Curious Trader   try every menu option 1 to 4
-  Oops!            type a choice that is not in the menu
-  First Purchase   buy something
-  First Profit     sell and end up with more than 500 coins
-  Full Cart        carry 20 items
-  Explorer         visit all five towns
-  Road Tested      survive your first road event
-  Good Samaritan   help the lost traveller
-  Rich Merchant    finish with 1000 coins or more
-  Survivor         play all 30 days (do not quit early)
+### Player
 
-How it works in the code: the ACHIEVEMENTS dictionary holds the title
-and description of each one. The player has a list of unlocked keys.
-The function unlock(player, key) adds a key only once and prints the
-message. Other functions (buy, sell, travel, road_event, main) call
-unlock() when the condition is true. show_achievements() prints the
-final list.
+- `new_player(name)` creates the player dictionary with starting values.
+- `show_status(player)` displays the day, town, coins, and cargo.
 
+### Market
 
----------------------------------------------------------------------
+- `make_prices(town)` generates prices that can be up to 20% above or below the town's base prices.
+- `show_market(town, ...)` prints the price list in neat columns.
+
+### Buying and Selling
+
+- `ask_number(message)` keeps asking until the player enters a number greater than or equal to zero.
+- `buy(player, prices)` checks the item, the player's coins, and the available cargo space. It then updates the coins and cargo.
+- `sell(player, prices)` checks the item and the quantity owned. It then updates the coins and cargo.
+
+### Travel and Events
+
+- `travel(player)` shows the numbered town choices, checks the selection, counts travel days using the distance between towns, moves the player, and calls `road_event()`.
+- `road_event(player)` chooses a random event on the road.
+- `pick_cargo_item(player)` chooses a random item the player is carrying.
+
+### Score
+
+- `final_score(...)` calculates the final score from the player's coins and the value of their cargo.
+- `save_score(name, score)` adds the player's name and score to `high_scores.txt`.
+- `show_high_scores()` reads the score file and displays the Top 5 merchants.
+
+### Main Game
+
+- `main()` displays the welcome message, runs the game loop, and shows the final score.
+
+### Road Events
+
+Road events have a 45% chance of occurring after each trip.
+
+Events from the task:
+
+- **Bandits:** You lose one fifth of your coins.
+- **Mountain storm:** You lose one extra day.
+- **Lost traveller:** The traveller gives you 20–60 coins.
+
+Additional events:
+
+- **Snow leopard:** It scares your horse, and you drop 1–3 items.
+- **Abandoned caravan:** You find 1–3 free items if you have enough cargo space.
+- **Border guard:** You pay 5% of your coins as tax.
+
+## 6. Bonus Challenge: Achievements
+
+The game has 12 achievements.
+
+When you unlock an achievement, the game prints a message. At the end, all achievements are shown. `[x]` means unlocked, and `[ ]` means locked.
+
+- **First Steps** — Start your journey.
+- **Window Shopper** — Open the market.
+- **Curious Trader** — Try every menu option from 1 to 4.
+- **Oops!** — Enter a choice that is not in the menu.
+- **First Purchase** — Buy something.
+- **First Profit** — Sell something and end up with more than 500 coins.
+- **Full Cart** — Carry 20 items.
+- **Explorer** — Visit all five towns.
+- **Road Tested** — Survive your first road event.
+- **Good Samaritan** — Help the lost traveller.
+- **Rich Merchant** — Finish with 1,000 coins or more.
+- **Survivor** — Play all 30 days without quitting early.
+
+The `ACHIEVEMENTS` dictionary holds each achievement's title and description.
+
+The player has a list of unlocked achievement keys. The `unlock(player, key)` function adds an achievement only once and prints a message when it is unlocked.
+
+Other functions, including `buy()`, `sell()`, `travel()`, `road_event()`, and `main()`, call `unlock()` when the player meets an achievement's condition.
+
+The `show_achievements()` function prints the final achievement list.
